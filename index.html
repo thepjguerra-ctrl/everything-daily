@@ -41,7 +41,7 @@ nav button:first-child{margin-left:-11px}nav i{flex:none;width:3px;background:va
 <style>
 main{flex:1;position:relative;min-height:0}
 #st{position:absolute;inset:0;overflow:hidden;perspective:1300px;perspective-origin:50% 34%;touch-action:none;user-select:none;-webkit-user-select:none}
-#w{transform-style:preserve-3d;position:absolute;left:var(--ox,56%);top:var(--oy,84%);width:0;height:0;transform:rotateX(var(--pit,-15deg)) rotateY(var(--yaw,-30deg))}
+#st:not(.up){opacity:0}#w{transform-style:preserve-3d;position:absolute;left:var(--ox,56%);top:var(--oy,84%);width:0;height:0;transform:rotateX(var(--pit,-15deg)) rotateY(var(--yaw,-30deg))}
 #w>*{position:absolute}.pxl,.wall,.cab,.front,.c canvas,.ic{image-rendering:pixelated}
 .pb{width:340px;height:364px;left:-170px;top:-364px;visibility:hidden;transform-origin:50% 100%}@media(min-width:821px){#wl{-webkit-mask:linear-gradient(90deg,#000 45%,#0000 97%);mask:linear-gradient(90deg,#000 45%,#0000 97%)}#wr{-webkit-mask:linear-gradient(90deg,#000 45%,#0000 97%);mask:linear-gradient(90deg,#000 45%,#0000 97%)}}.wall{height:212px;transform-origin:0 100%;overflow:hidden}.wall i{position:absolute;inset:0 0 0 -256px;background-size:256px 212px;will-change:transform;image-rendering:pixelated}
 .floor{width:38px;height:100px;background:linear-gradient(#3a352c 45%,#0000 95%)}
@@ -408,12 +408,13 @@ function caption(){document.querySelectorAll('#st iframe').forEach(f=>f.remove()
 const keepBtn=(b,o)=>{const k=!!kept[o.id];b.textContent=k?'Kept':'Keep';b.setAttribute('aria-pressed',k)};
 let last=0,raf=0;
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;let on=false;
- if(anim){anim.t+=dt/anim.s;const x=Math.min(1,anim.t),e=anim.ease(x);p=anim.a+(anim.b-anim.a)*e;if(anim.x)ext=anim.x(x);if(x>=1){p=anim.b;const d=anim.done;anim=null;cur=NaN;ext=1;d&&d()}on=true}
+ if(slide){slide.t=Math.min(1,slide.t+dt/slide.s);ext=slide.f(slide.t);if(slide.t>=1){slide=null;ext=1}on=true}
+ if(anim){anim.t+=dt/anim.s;const x=Math.min(1,anim.t),e=anim.ease(x);p=anim.a+(anim.b-anim.a)*e;if(x>=1){p=anim.b;const d=anim.done;anim=null;cur=NaN;d&&d()}on=true}
  else if(spin){vel=Math.min(19,vel+dt*26);p+=vel*dt;on=true}
  draw();if(on||anim||spin)raf=requestAnimationFrame(loop);else raf=0}
-let vel=0;const run=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}};
+let slide=null,vel=0;const run=()=>{if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}};
 const io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,out=x=>1-Math.pow(1-x,4);
-function go(b,s,ease=out,x,done){spin=false;if(calm){p=b;ext=1;cur=NaN;draw();draw();done&&done();return}anim={a:p,b,t:0,s:s||clamp(.35+Math.abs(b-p)*.05,.4,2.4),ease,x,done};run()}
+function go(b,s,ease=out,done){spin=false;if(calm){p=b;ext=1;cur=NaN;draw();draw();done&&done();return}anim={a:p,b,t:0,s:s||clamp(.35+Math.abs(b-p)*.05,.4,2.4),ease,done};run()}
 const near=i=>{const n=set.length,c=Math.round(p),d=mod(i-c,n);return c+(d>n/2?d-n:d)};
 
 /* ---- sound of cards going by, made in the page ---- */
@@ -480,7 +481,7 @@ const WQ='What would you keep if you rebuilt it today?',home=(h,ts)=>HOMES.filte
 const SITES=[...HOMES.map(x=>({id:'w-'+x.h+x.ts,t:x.t,y:+x.ts.slice(0,4),k:'web',h:x.h,u:'https://web.archive.org/web/'+x.ts+'/http://'+x.h+'/',b:'Homepage',f:WQ,s:x.s,c:x.c})),...PAGES.map(([h,ts,path,t])=>{const x=home(h,ts);return {id:'w-'+path+ts,t:x.t+': '+t,y:+ts.slice(0,4),k:'web',h,u:'https://web.archive.org/web/'+ts+'/http://'+path,b:'Inside page',f:WQ,s:x.s,c:x.c}})];
 const dress2=o=>{const w=o.k==='web'&&!o.s&&SITES.find(x=>x.id===o.id);return w?{...o,s:w.s,c:w.c,h:w.h}:o},bare=({s,...o})=>o;
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem('everything-daily-'+k)||'null');localStorage.setItem('everything-daily-'+k,JSON.stringify(v))}catch(e){return null}};
-async function daily(){const old=store('fifty2');if(old&&old.d===today&&old.items.length)return deal(old.items);
+async function daily(){const old=store('fifty2');if(old&&old.d===today&&old.items.length)return;
  let h=2166136261;for(const c of today)h=Math.imul(h^c.charCodeAt(0),16777619)>>>0;const rnd=()=>{h=(h+0x6D2B79F5)>>>0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
  // Opened or kept: never dealt again. Dealt but never opened: sits out three weeks, then gets another chance.
  const day=Math.floor(Date.parse(today)/864e5),dealt=store('dealt')||{},gone=new Set([...(store('opened')||[]),...Object.keys(kept)]),seen={has:id=>gone.has(id)||(id in dealt&&day-dealt[id]<21)},spare=[],got=[];
@@ -490,7 +491,8 @@ async function daily(){const old=store('fifty2');if(old&&old.d===today&&old.item
  await Promise.all([run1(),run1(),run1(),run1(),run1(),run1()]);
  const all=[...new Map([...got,...mix(spare)].map(o=>[o.id,o])).values()].slice(0,50);
  if(all.length<20)return say('The archive didn’t answer. Reload to try again.');
- store('fifty2',{d:today,items:all.map(bare)});all.forEach(o=>dealt[o.id]=day);for(const k in dealt)if(day-dealt[k]>90)delete dealt[k];store('dealt',dealt);touched?ready(all):deal(all)}
+ store('fifty2',{d:today,items:all.map(bare)});all.forEach(o=>dealt[o.id]=day);for(const k in dealt)if(day-dealt[k]>90)delete dealt[k];store('dealt',dealt);rest(()=>touched?ready(all):deal(all))}
+const rest=f=>slide||anim||dn?setTimeout(()=>rest(f),120):f();
 // Never yank the box away from someone already looking through it.
 let touched=false;for(const e of ['pointerdown','wheel','keydown'])addEventListener(e,()=>touched=true,{passive:true,once:true});
 function ready(all){const m=$('msg');m.textContent='';m.classList.remove('w');const b=document.createElement('button');b.className='bt r';b.textContent='Today’s 50 are ready';b.style.cssText='height:46px;padding:0 16px;font-weight:700';b.onclick=()=>deal(all);m.appendChild(b)}
@@ -511,7 +513,7 @@ async function sharp(o,c){try{const fs=(await get(API+'metadata/'+encodeURICompo
 async function media(o,c){let src=o.m;if(!src)try{const fs=(await get(API+'metadata/'+encodeURIComponent(o.id))).files||[],x=o.k==='snd'?/\.mp3$/i:/\.mp4$/i,f=fs.filter(f=>x.test(f.name)).sort((a,b)=>a.size-b.size)[o.k==='snd'?0:0];if(f)src=API+'download/'+encodeURIComponent(o.id)+'/'+f.name.split('/').map(encodeURIComponent).join('/')}catch(e){}if(!src||shown!==o)return;const m=document.createElement(o.k==='snd'?'audio':'video');m.controls=true;m.preload='none';if(o.k==='film'){m.playsInline=true;m.poster=o.s||o.r||'';const im=c.querySelector('img');im&&im.remove()}m.src=src;c.appendChild(m)}
 $('dl').addEventListener('close',()=>{$('pic').textContent='';shown=null});$('dx').onclick=()=>$('dl').close();
 // The old window's own buttons work: arrows change file, reload starts the site over, the X closes.
-$('sa').onclick=e=>{const b=e.target.closest('i');if(!b)return;const t=b.textContent;if(t==='×'||b.classList.contains('kn'))$('dl').close();else if(t==='↻')$('dr').click();else if(t==='←'||t==='→'){const i=Math.round(p)+(t==='→'?1:-1);$('dl').close();go(i,.4,out,0,()=>openFile(at(i)))}};$('dl').onclick=e=>{if(e.target===$('dl'))$('dl').close()};
+$('sa').onclick=e=>{const b=e.target.closest('i');if(!b)return;const t=b.textContent;if(t==='×'||b.classList.contains('kn'))$('dl').close();else if(t==='↻')$('dr').click();else if(t==='←'||t==='→'){const i=Math.round(p)+(t==='→'?1:-1);$('dl').close();go(i,.4,out,()=>openFile(at(i)))}};$('dl').onclick=e=>{if(e.target===$('dl'))$('dl').close()};
 function keep(o){if(kept[o.id])delete kept[o.id];else{const {s,...r}=o;kept[o.id]=r}save();nav();ruler();cards.forEach(c=>{if(c.i!=null){tabs(c,c.i)}});keepBtn($('kp'),at(cur));if(shown)keepBtn($('dk'),shown)}
 $('kp').onclick=()=>keep(at(cur));$('dk').onclick=()=>keep(shown);$('op').onclick=()=>openFile(at(cur));
 
@@ -521,7 +523,7 @@ st.addEventListener('pointerdown',e=>{dn={x:e.clientX,y:e.clientY,p,t:performanc
 addEventListener('pointermove',e=>{if(!dn)return;const d=(e.clientY-dn.y)-(e.clientX-dn.x)*.7;if(!moved&&Math.abs(d)<6)return;moved=true;anim=null;st.classList.add('g');const np=dn.p+d/52,t=performance.now();dn.v=dn.v*.6+(np-dn.lp)/Math.max(8,t-dn.t)*400;dn.lp=np;dn.t=t;p=np;if(!raf)draw()});
 const up=()=>{if(!dn)return;st.classList.remove('g');if(moved){const v=performance.now()-dn.t>90?0:clamp(dn.v,-60,60);go(Math.round(p+v*.34),clamp(.35+Math.abs(v)*.035,.35,2),out);setTimeout(()=>moved=false,30)}dn=null};
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
-st.addEventListener('wheel',e=>{e.preventDefault();if(anim&&anim.x)return;anim=null;p+=clamp((Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX)*(e.deltaMode?16:1),-160,160)/95;if(!raf)draw();clearTimeout(wt);wt=setTimeout(()=>go(Math.round(p),.35),110)},{passive:false});
+st.addEventListener('wheel',e=>{e.preventDefault();anim=null;p+=clamp((Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX)*(e.deltaMode?16:1),-160,160)/95;if(!raf)draw();clearTimeout(wt);wt=setTimeout(()=>go(Math.round(p),.35),110)},{passive:false});
 const step=d=>go(Math.round(anim?anim.b:p)+d,.45);$('pv').onclick=()=>step(-1);$('nx').onclick=()=>step(1);
 addEventListener('keydown',e=>{if($('dl').open||/INPUT|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight'||e.key==='ArrowUp')step(1);else if(e.key==='ArrowLeft'||e.key==='ArrowDown')step(-1);else if(e.key==='Enter'&&e.target===st)openFile(at(cur));else return;e.preventDefault()});
 $('rg').oninput=()=>{const x=$('rg').value/1000*$('rl').clientWidth;let b=0;XS.forEach((v,i)=>{if(Math.abs(v-x)<Math.abs(XS[b]-x))b=i});if(mod(Math.round(anim?anim.b:p),set.length)!==b)go(near(b),.5)};
@@ -532,11 +534,15 @@ $('vw').onclick=view;
 const ro=new ResizeObserver(()=>{layout();ruler();cur=NaN;if(!raf)draw()});ro.observe(st);ro.observe($("rl"));const ro2=new ResizeObserver(layout);ro2.observe($('cap'));
 
 /* ---- first pull: the drawer shoots out, files fly by, it lands on the lead pick ---- */
-set=base.slice().sort(byYear);nav();ruler();layout();document.fonts&&Promise.all(['Jq','Lime','Paci','Righ','Px'].map(f=>document.fonts.load('20px '+f))).then(()=>{refill();if(!raf)draw()});
-const lead=Math.max(0,set.findIndex(o=>o.id==='skaterdater-1965'));
-p=lead;const end=lead+set.length*(set.length>30?1:2);
-if(calm)go(end);else go(end,3.6,x=>x<.12?0:io((x-.12)/.88),x=>{const e=Math.min(1,x/.42),c=1.4;return 1+(c+1)*Math.pow(e-1,3)+c*Math.pow(e-1,2)});
-const probe=new Image();probe.onload=()=>{live=true;led();if(today!==BUILT||window.__force)daily()};probe.onerror=()=>{if(today!==BUILT)say('This copy holds the December 26 pull. The web version gets a new 50 every day.');setTimeout(()=>say(''),7000)};probe.src=API+'services/img/aporee_39003_44547';
+set=base.slice().sort(byYear);nav();ruler();layout();
+{const had=store('fifty2');if(had&&had.d===today&&had.items.length){base=had.items.map(dress2);baseName='Today’s '+base.length;set=base.slice().sort(byYear);nav();ruler()}
+const pick=base===ITEMS?ITEMS.find(o=>o.id==='skaterdater-1965'):base[Math.floor(base.length/3)],lead=Math.max(0,set.indexOf(pick)),n=set.length,end=lead+(n>30?n:n*2);
+const letters=document.fonts?Promise.all(['Jq','Lime','Paci','Righ','Px'].map(f=>document.fonts.load('20px '+f))).catch(()=>{}):0;
+Promise.race([letters,new Promise(r=>setTimeout(r,900))]).then(()=>{p=end-Math.min(n,M?26:36);ext=calm?1:0;refill();cur=NaN;draw();$('st').classList.add('up');
+ // two quiet frames so the first cards are painted before anything moves
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{if(calm)return go(end);slide={t:0,s:1.5,f:x=>1-Math.pow(1-x,3)};go(end,2.9,x=>x<.5?2*x*x:1-Math.pow(-2*x+2,3.2)/2);boot()}));if(calm)boot()})}
+function boot(){
+const probe=new Image();probe.onload=()=>{live=true;led();if(today!==BUILT||window.__force)daily()};probe.onerror=()=>{if(today!==BUILT&&base===ITEMS)say('This copy holds the December 26 pull. The web version gets a new 50 every day.');setTimeout(()=>say(''),7000)};probe.src=API+'services/img/aporee_39003_44547';}
 window.__d={get ac(){return ac},lite,openFile,ITEMS,ready,get p(){return p},get live(){return live},jump:i=>{p=i;cur=NaN;draw();draw()},get set(){return set}};
 }
 </script></body></html>
