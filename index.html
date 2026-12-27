@@ -378,9 +378,9 @@ function face(o,box,n){box.textContent='';const bg=o.k!=='web'&&WALL[n]||o.c||'#
 function fill(c,i){c.i=i;c.on=null;const o=at(i);tabs(c,i);dress(c,o);shell(o,c.querySelector('.x1'),c.querySelector('.x2'));c.classList.remove('on');const v=c.querySelector('.vp');v.textContent='';v.style.background=o.k!=='web'&&WALL[eran(o)]||o.c||'#0c0b0a';c.f=null}
 function refill(){cards.forEach(c=>c.i=null)}
 // Measure the box fully open, then size and place it so all of it is in frame, computer included.
-function layout(){const S=$('st'),W=S.clientWidth,H=S.clientHeight,s=w.style,set=(x,y,k)=>{S.style.setProperty('--ox',x+'px');S.style.setProperty('--oy',y+'px');s.setProperty('scale',k)};if(!W||!H)return;yaw=M?27:30;LIFT=M?72:104;S.style.setProperty('--yaw',-yaw+'deg');
+function layout(){const S=$('st'),W=S.clientWidth,H=S.clientHeight,s=w.style,set=(x,y,k)=>{S.style.setProperty('--ox',x+'px');S.style.setProperty('--oy',y+'px');s.setProperty('scale',k)};if(!W||!H)return;const wide=!M&&W/H>1.9;yaw=M?27:wide?43:36;LIFT=M?72:104;S.style.setProperty('--yaw',-yaw+'deg');
  const F=$('fr'),old=F.style.transform,pad=M?10:16,left=M?pad:W*.33,right=W-(M?pad:W*.06);F.style.transform=`translate3d(0,0,${FZ}px)`;let k=.6,x=W/2,y=H*.8;
- for(let n=0;n<5;n++){set(x,y,k);const o=S.getBoundingClientRect(),q=['fr','cab','cs'].map(i=>$(i).getBoundingClientRect()),l=Math.min(...q.map(r=>r.left))-o.left,r=Math.max(...q.map(r=>r.right))-o.left,t=Math.min(...q.map(r=>r.top))-o.top,b=Math.max(...q.map(r=>r.bottom))-o.top-q[0].height*.2,g=Math.min((right-left)/(r-l),(H-pad*2)/(b-t),1.35/k);x=(left+right)/2+(x-(l+r)/2)*g;y=H/2+(y-(t+b)/2)*g;k*=g}
+ for(let n=0;n<5;n++){set(x,y,k);const o=S.getBoundingClientRect(),q=['fr','cab','cs'].map(i=>$(i).getBoundingClientRect()),l=Math.min(...q.map(r=>r.left))-o.left,r=Math.max(...q.map(r=>r.right))-o.left,t=Math.min(...q.map(r=>r.top))-o.top,b=Math.max(...q.map(r=>r.bottom))-o.top-q[0].height*(M?.2:.42),g=Math.min((right-left)/(r-l),(H-pad*2)/(b-t),1.35/k);x=(left+right)/2+(x-(l+r)/2)*g;y=H/2+(y-(t+b)/2)*g;k*=g}
  set(x,y,k);F.style.transform=old}
 let yaw=30;
 function draw(){
