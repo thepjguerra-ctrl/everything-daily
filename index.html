@@ -285,9 +285,11 @@ const PAGES=[["k10k.net", "20040605010032", "k10k.net/pages/issues/", "Issues"],
 <script>
 {
 const $=i=>document.getElementById(i),mod=(a,n)=>((a%n)+n)%n,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-// If the browser killed the page last time (out of memory), the flag is still up: start light, with half the cards and no fly-in.
-const flag=v=>{try{if(v===undefined)return localStorage.getItem('everything-daily-up')==='1';v?localStorage.setItem('everything-daily-up','1'):localStorage.removeItem('everything-daily-up')}catch(e){return false}};
-const lite=innerWidth<=820&&flag();flag(1);addEventListener('pagehide',()=>flag(0));addEventListener('pageshow',()=>flag(1));document.addEventListener('visibilitychange',()=>flag(!document.hidden));
+// Phones only: a heartbeat while the page is open. If it was still beating moments ago and never signed off,
+// the browser killed the page (out of memory), so start light: half the cards and no fly-in.
+const beat=v=>{try{if(v===undefined){const t=+localStorage.getItem('everything-daily-beat');return t>0&&Date.now()-t<45e3}v?localStorage.setItem('everything-daily-beat',Date.now()):localStorage.removeItem('everything-daily-beat')}catch(e){return false}};
+const small=innerWidth<=820,lite=small&&beat();if(small){beat(1);setInterval(()=>document.hidden||beat(1),15e3);addEventListener('pagehide',()=>beat(0));addEventListener('pageshow',()=>beat(1));document.addEventListener('visibilitychange',()=>beat(!document.hidden))}
+try{localStorage.removeItem('everything-daily-up')}catch(e){}
 const calm=lite||matchMedia('(prefers-reduced-motion:reduce)').matches;
 const KIND={web:'Website',img:'Image',film:'Film',snd:'Sound'},BUILT='2026-12-26';
 const now=new Date(),today=[now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
