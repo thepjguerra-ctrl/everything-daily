@@ -16,7 +16,7 @@ async function picture(o){if(o.k==='web')return true;try{const c=new AbortContro
 const key=t=>t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'').slice(0,16);
 
 async function day(date,shots){const got=[],keys=new Map(),ids=new Set(),has=o=>seen.has(o.id)||ids.has(o.id);
- const take=async(list,n,label,series=1)=>{let c=0;for(const o of list){if(c>=n||got.length>=TOTAL)break;if(!o||has(o)||!o.t||!o.y||(keys.get(key(o.t))||0)>=series)continue;if(!await picture(o))continue;got.push(o);ids.add(o.id);keys.set(key(o.t),(keys.get(key(o.t))||0)+1);c++}log('  '+label+': '+c+(c<n?' of '+n:''));return c};
+ const take=async(list,n,label,series=1)=>{let c=0;for(const o of list){if(c>=n||got.length>=TOTAL)break;if(!o||has(o)||!o.t||!o.y||(keys.get(key(o.t))||0)>=series||(keys.get('b'+o.b)||0)>=2)continue;if(!await picture(o))continue;got.push(o);ids.add(o.id);if(o.k==='img')keys.set('b'+o.b,(keys.get('b'+o.b)||0)+1);keys.set(key(o.t),(keys.get(key(o.t))||0)+1);c++}log('  '+label+': '+c+(c<n?' of '+n:''));return c};
  const safe=async(f,label)=>{try{return S.mix(await f())}catch(e){log('  '+label+' did not answer: '+e.message);return[]}};
  // 7 old websites: new ones photographed tonight first, then the ones checked by hand that have rested longest
  const fresh=shots?await shots(seen,4):[];await take(fresh,4,'new websites');
@@ -32,7 +32,7 @@ async function day(date,shots){const got=[],keys=new Map(),ids=new Set(),has=o=>
 
 const iso=d=>d.toISOString().slice(0,10),start=Date.parse(process.env.FROM||iso(new Date(Date.now()-12*36e5)));let made=0,thin=0;
 let browser=null;if(process.env.CHROME)try{browser=await (await import('./shots.mjs')).open(ROOT)}catch(e){log('no screenshots tonight: '+e.message)}
-for(let i=0;i<=AHEAD;i++){const date=iso(new Date(start+i*864e5)),f=path.join(DAYS,date+'.json');if(fs.existsSync(f))continue;log(date);const items=await day(date,browser&&browser.shots);log('  total '+items.length);
+for(let i=0;i<=AHEAD;i++){if(process.env.ONE&&made)break;const date=iso(new Date(start+i*864e5)),f=path.join(DAYS,date+'.json');if(fs.existsSync(f))continue;log(date);const items=await day(date,browser&&browser.shots);log('  total '+items.length);
  if(items.length<35){thin++;continue}
  fs.writeFileSync(f,JSON.stringify({day:date,items}));for(const o of items)seen.set(o.id,date);made++}
 if(browser)await browser.close();

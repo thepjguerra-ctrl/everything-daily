@@ -3,7 +3,7 @@
 // t title, y year, d label when the year is unknown, k kind, u page, b what it is, f one thing to look for,
 // r small picture, l large picture, q who to credit.
 
-const NO=/\b(nudes?|naked|nudity|porn\w*|xxx|sex\w*|erotic\w*|playboy|penthouse|hustler|hentai|adults? only|fetish|girly|girlie|swimsuit|lingerie|escapade|topless|pin-?ups?|bdsm|gore|nazis?|hitler|odalisque|bathers?|venus|leda|rape|negro\w*|coons?|dark(ey|ie|y)s?|pickanin\w*|slaves?|indienne|savages?|squaw|mammy|minstrels?|lynch\w*|execut\w*|corpse|dead|death|suicide|murder\w*|massacre|torture|opium|gyps\w*|japs?|chinaman|hottentot|midgets?|freaks?|terroris\w*|isis|jihad|kkk|klan)\b/i;
+const NO=/\b(nudes?|naked|nudity|porn\w*|xxx|sex\w*|chicks|babes|erotic\w*|playboy|penthouse|hustler|hentai|adults? only|fetish|girly|girlie|swimsuit|lingerie|escapade|topless|pin-?ups?|bdsm|gore|nazis?|hitler|odalisque|bathers?|venus|leda|rape|negro\w*|coons?|dark(ey|ie|y)s?|pickanin\w*|slaves?|indienne|savages?|squaw|mammy|minstrels?|lynch\w*|execut\w*|corpse|dead|death|suicide|murder\w*|massacre|torture|opium|gyps\w*|japs?|chinaman|hottentot|midgets?|freaks?|terroris\w*|isis|jihad|kkk|klan)\b/i;
 export const clean=(...a)=>!NO.test(a.flat(9).join(' ').replace(/_/g,' '));
 const txt=s=>String(s??'').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&#0?39;|&quot;/g,'’').replace(/&\w+;/g,' ').replace(/\s+/g,' ').trim();
 const cut=(s,n=110)=>{s=txt(s);return s.length>n?s.slice(0,n-1).replace(/\s+\S*$/,'')+'…':s};
@@ -20,7 +20,7 @@ const IA='https://archive.org/',K={movies:'film',audio:'snd',etree:'snd',image:'
 export const LANES={
 film:[
 ['title:(skateboard OR skateboarding) AND mediatype:movies AND NOT title:(pbs) AND year:[1960 TO 2005]','Skate film','Watch where the camera sits.'],
-['collection:classic_tv_commercials AND mediatype:movies','TV commercial','What happens in the first three seconds?',{undated:1965}],
+['collection:classic_tv_commercials AND mediatype:movies AND year:[1948 TO 2002]','TV commercial','What happens in the first three seconds?'],
 ['mediatype:movies AND title:(commercial) AND year:[1955 TO 2002] AND title:(levi OR nike OR sony OR apple OR polaroid OR coca OR swatch OR perfume OR jeans OR nintendo OR kodak OR camera OR adidas OR reebok OR pepsi OR volkswagen)','TV commercial','What happens in the first three seconds?'],
 ['collection:prelinger AND mediatype:movies AND year:[1935 TO 1980] AND subject:(advertising OR design OR fashion OR "new york" OR automobiles OR style OR architecture OR television OR music)','Promotional film','Selling something without saying buy.'],
 ['mediatype:movies AND year:[1895 TO 1929] AND collection:(silent_films OR moviesandfilms)','Silent film','The whole story, no words.'],
