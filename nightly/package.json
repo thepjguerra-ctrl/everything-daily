@@ -1,0 +1,1 @@
+{"name":"everything-daily-nightly","private":true,"type":"module","dependencies":{"puppeteer-core":"24.15.0","sharp":"0.34.3"}}

@@ -1,0 +1,35 @@
+# EVERYTHING. Daily: pulls 50 new finds every night and publishes them. Free, runs on GitHub, no computer needed.
+name: Nightly 50
+on:
+  schedule:
+    - cron: '23 3 * * *'   # 10:23 or 11:23 at night in New York
+  workflow_dispatch:        # the "Run workflow" button
+  push:
+    branches: [main]
+    paths: ['nightly/*.mjs', '.github/workflows/nightly.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency: nightly
+jobs:
+  pull:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm ci --no-audit --no-fund
+        working-directory: nightly
+      - name: Pull the 50
+        run: CHROME="$(command -v google-chrome)" node nightly/pull.mjs
+      - name: Save
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "EVERYTHING. Daily"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add days img nightly/seen.txt
+          git diff --cached --quiet && exit 0
+          git commit -qm "New finds, $(date -u +%F)"
+          git pull -q --rebase origin main && git push -q
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
